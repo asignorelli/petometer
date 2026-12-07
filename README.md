@@ -2,7 +2,7 @@
 
 Petometer is an app that combines a step counter with a virtual pet! The more steps you take each day equates to more coins that you can then spend on your pet!
 
-![Preview](./screenshots/preview.png)
+<img src="./screenshots/preview.png" width="250" alt="Steps tab">
 
 # Features
 The app has three tabs:
