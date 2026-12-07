@@ -4,9 +4,9 @@ import InventoryItemCard from "@/components/InventoryItemCard";
 import { sharedStyles } from "@/constants/sharedStyles";
 import { useGame } from "@/context/context";
 import { getThemeColors } from "@/utils/getThemeColors";
-import { useRef, useState } from "react";
-import { Image, Pressable, ScrollView, Text, View } from "react-native";
-//
+import { useEffect, useRef, useState } from "react";
+import { Image, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+//  
 //--------------  PET SCREEN ------------------------
 //
 export default function PetScreen() {
@@ -26,6 +26,13 @@ export default function PetScreen() {
   const eatingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   //for display buttons opening a new tab for feeding/equipping
   const [openPanel, setOpenPanel] = useState<"food" | "clothing" | "furniture" | "room" | null>(null);
+
+
+  //death logic
+  const [isDead, setIsDead] = useState(false);
+
+  //fix layout for all screens
+  const { width: screenWidth, height: screenHeight } = useWindowDimensions();
 
   // //for testing purposes only
   // useEffect(() => {
@@ -127,14 +134,27 @@ export default function PetScreen() {
     setPetHealth(prevHealth => Math.min(prevHealth + value, 100));
   }
   function decreaseHealth(value: number) {
-    if (displayHappiness > 80) {
-      value = Math.floor(value / 2);
-    }
-    else if (displayHappiness < 20) {
-      value = value * 2;
-    }
-    setPetHealth(prevHealth => Math.max(prevHealth - value, 0));
+    if (displayHappiness > 80) value = Math.floor(value / 2);
+    else if (displayHappiness < 20) value = value * 2;
+
+    setPetHealth(prevHealth => {
+      const newHealth = Math.max(prevHealth - value, 0);
+      if (newHealth <= 0) {
+        setIsDead(true);
+      }
+      return newHealth;
+    });
   }
+
+  //decrease health and happiness over time
+  useEffect(() => {
+    const intervalId = setInterval(() => {
+      decreaseHealth(5);
+      decreaseHappiness(1);
+    }, 10000);
+
+    return () => clearInterval(intervalId);
+  }, [displayHappiness]);
 
   //feeding logic
   function feedPet(foodId: string) {
@@ -193,15 +213,37 @@ export default function PetScreen() {
     return require('@/assets/images/icons/happy_bar.png');
   }
 
+  //for death (feed yo kitty!)
+  function restartPet() {
+    resetInventory();
+    setPetHealth(100);
+    setPetHappiness(100);
+    setIsDead(false);
+  }
+
   const PANEL_HEIGHT = 150;
 
+
+  if (isDead) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#222", padding: 24 }}>
+        <Text style={{ color: "white", fontFamily: "Pixgamer", fontSize: 28, textAlign: "center", marginBottom: 16 }}>
+          You haven't fed your pet and it died!
+        </Text>
+        <Text style={{ color: "white", fontFamily: "Pixgamer", fontSize: 18, textAlign: "center", marginBottom: 24 }}>
+          Restart to get a new pet!
+        </Text>
+        <AppButton onPress={restartPet} label="Restart" themeColors={getThemeColors(rooms)} fullWidth />
+      </View>
+    );
+  }
   //RENDER ---------------------------
   return (
     <View style={{ flex: 1 }}>
       <View style={{
         position: "absolute",
-        width: "100%",
-        height: "100%",
+        width: screenWidth,
+        height: screenHeight,
         bottom: openPanel ? PANEL_HEIGHT : 0,
       }}>
         <Image
@@ -210,43 +252,42 @@ export default function PetScreen() {
           resizeMode="cover"
         />
         {isPlaced("catbed") && (
-          <Image source={require('@/assets/images/furniture/catbed.png')} style={{ position: "absolute", width: 110, height: 110, bottom: 20, left: 20 }} resizeMode="contain" />
+          <Image source={require('@/assets/images/furniture/catbed.png')} style={{ position: "absolute", width: screenWidth * 0.28, height: screenHeight * 0.15, bottom: screenHeight * 0.03, left: screenWidth * 0.05 }} resizeMode="contain" />
         )}
         {isPlaced("cathouse") && (
-          <Image source={require('@/assets/images/furniture/cathouse.png')} style={{ position: "absolute", width: 150, height: 300, bottom: 50, left: "6%" }} resizeMode="contain" />
+          <Image source={require('@/assets/images/furniture/cathouse.png')} style={{ position: "absolute", width: screenWidth * 0.38, height: screenHeight * 0.42, bottom: screenHeight * 0.07, left: screenWidth * 0.06 }} resizeMode="contain" />
         )}
         {isPlaced("cattree") && (
-          <Image source={require('@/assets/images/furniture/cattree.png')} style={{ position: "absolute", width: 150, height: 250, bottom: 100, left: "60%" }} resizeMode="contain" />
+          <Image source={require('@/assets/images/furniture/cattree.png')} style={{ position: "absolute", width: screenWidth * 0.38, height: screenHeight * 0.35, bottom: screenHeight * 0.14, left: screenWidth * 0.6 }} resizeMode="contain" />
         )}
         {isPlaced("lamp") && (
-          <Image source={require('@/assets/images/furniture/lamp.png')} style={{ position: "absolute", width: 80, height: 80, top: 30, left: "52%" }} resizeMode="contain" />
+          <Image source={require('@/assets/images/furniture/lamp.png')} style={{ position: "absolute", width: screenWidth * 0.2, height: screenHeight * 0.11, top: screenHeight * 0.04, left: screenWidth * 0.52 }} resizeMode="contain" />
         )}
         {isPlaced("mousetoy") && (
-          <Image source={require('@/assets/images/furniture/mousetoy.png')} style={{ position: "absolute", width: 40, height: 40, bottom: 25, left: 115 }} resizeMode="contain" />
+          <Image source={require('@/assets/images/furniture/mousetoy.png')} style={{ position: "absolute", width: screenWidth * 0.1, height: screenHeight * 0.06, bottom: screenHeight * 0.03, left: screenWidth * 0.3 }} resizeMode="contain" />
         )}
         {isPlaced("painting") && (
-          <Image source={require('@/assets/images/furniture/painting.png')} style={{ position: "absolute", width: 70, height: 70, top: 170, left: "90%", marginLeft: -20 }} resizeMode="contain" />
+          <Image source={require('@/assets/images/furniture/painting.png')} style={{ position: "absolute", width: screenWidth * 0.18, height: screenHeight * 0.1, top: screenHeight * 0.35, left: screenWidth * 0.86 }} resizeMode="contain" />
         )}
         {isPlaced("plant") && (
-          <Image source={require('@/assets/images/furniture/plant.png')} style={{ position: "absolute", width: 145, height: 145, bottom: 85, left: "75%" }} resizeMode="contain" />
+          <Image source={require('@/assets/images/furniture/plant.png')} style={{ position: "absolute", width: screenWidth * 0.37, height: screenHeight * 0.2, bottom: screenHeight * 0.12, left: screenWidth * 0.75 }} resizeMode="contain" />
         )}
         {isPlaced("scratchpost") && (
-          <Image source={require('@/assets/images/furniture/scratchpost.png')} style={{ position: "absolute", width: 70, height: 70, bottom: 25, left: 225 }} resizeMode="contain" />
+          <Image source={require('@/assets/images/furniture/scratchpost.png')} style={{ position: "absolute", width: screenWidth * 0.18, height: screenHeight * 0.1, bottom: screenHeight * 0.03, left: screenWidth * 0.58 }} resizeMode="contain" />
         )}
         {isPlaced("window") && (
-          <Image source={require('@/assets/images/furniture/window.png')} style={{ position: "absolute", width: 120, height: 120, top: 190, left: "35%" }} resizeMode="contain" />
+          <Image source={require('@/assets/images/furniture/window.png')} style={{ position: "absolute", width: screenWidth * 0.3, height: screenHeight * 0.17, top: screenHeight * 0.27, left: screenWidth * 0.35 }} resizeMode="contain" />
         )}
         <Image
           source={getCatImage()}
           style={
             isEating
-              ? { position: "absolute", width: 80, height: 100, bottom: 85, left: "54%", marginLeft: -50 }
-              : { position: "absolute", width: 80, height: 100, bottom: 90, left: "54%", marginLeft: -50 }
+              ? { position: "absolute", width: screenWidth * 0.2, height: screenHeight * 0.12, bottom: screenHeight * 0.13, alignSelf: "center" }
+              : { position: "absolute", width: screenWidth * 0.2, height: screenHeight * 0.12, bottom: screenHeight * 0.13, alignSelf: "center" }
           }
           resizeMode="contain"
         />
       </View>
-
       <View style={[sharedStyles.container, { backgroundColor: "transparent" }]}>
         <View style={[sharedStyles.topRow, { alignItems: "flex-start" }]}>
           <View style={{ flex: 1 }}>
@@ -272,49 +313,49 @@ export default function PetScreen() {
           <CoinDisplay amount={coinBal} themeColors={themeColors} />
         </View>
 
-        <View style={{ position: "absolute", left: 0, top: "15%" }}>
+        <View style={{ position: "absolute", left: screenWidth * 0.02, top: screenHeight * 0.17 }}>
           <Pressable
             onPress={() => setOpenPanel(openPanel === "food" ? null : "food")}
             style={{
-              width: 40, height: 40,
+              width: screenWidth * 0.11, height: screenWidth * 0.11,
               backgroundColor: openPanel === "food" ? "rgba(0,0,0,0.5)" : "rgba(0,0,0,0.25)",
-              borderRadius: 8, justifyContent: "center", alignItems: "center", marginBottom: 10, marginLeft: 3,
+              borderRadius: 8, justifyContent: "center", alignItems: "center", marginBottom: screenHeight * 0.015, marginLeft: screenWidth * 0.008,
             }}
           >
-            <Image source={require('@/assets/images/icons/food_icon.png')} style={{ width: 50, height: 50, marginTop: 5 }} resizeMode="contain" />
+            <Image source={require('@/assets/images/icons/food_icon.png')} style={{ width: screenWidth * 0.14, height: screenWidth * 0.14 }} resizeMode="contain" />
           </Pressable>
 
           <Pressable
             onPress={() => setOpenPanel(openPanel === "clothing" ? null : "clothing")}
             style={{
-              width: 40, height: 40,
+              width: screenWidth * 0.11, height: screenWidth * 0.11,
               backgroundColor: openPanel === "clothing" ? "rgba(0,0,0,0.5)" : "rgba(0,0,0,0.25)",
-              borderRadius: 8, justifyContent: "center", alignItems: "center", marginBottom: 10, marginLeft: 3,
+              borderRadius: 8, justifyContent: "center", alignItems: "center", marginBottom: screenHeight * 0.015, marginLeft: screenWidth * 0.008,
             }}
           >
-            <Image source={require('@/assets/images/icons/tshirt_icon.png')} style={{ width: 40, height: 40 }} resizeMode="contain" />
+            <Image source={require('@/assets/images/icons/tshirt_icon.png')} style={{ width: screenWidth * 0.11, height: screenWidth * 0.11 }} resizeMode="contain" />
           </Pressable>
 
           <Pressable
             onPress={() => setOpenPanel(openPanel === "furniture" ? null : "furniture")}
             style={{
-              width: 40, height: 40,
+              width: screenWidth * 0.11, height: screenWidth * 0.11,
               backgroundColor: openPanel === "furniture" ? "rgba(0,0,0,0.5)" : "rgba(0,0,0,0.25)",
-              borderRadius: 8, justifyContent: "center", alignItems: "center", marginBottom: 10, marginLeft: 3,
+              borderRadius: 8, justifyContent: "center", alignItems: "center", marginBottom: screenHeight * 0.015, marginLeft: screenWidth * 0.008,
             }}
           >
-            <Image source={require('@/assets/images/icons/furniture_icon.png')} style={{ width: 40, height: 40 }} resizeMode="contain" />
+            <Image source={require('@/assets/images/icons/furniture_icon.png')} style={{ width: screenWidth * 0.11, height: screenWidth * 0.11 }} resizeMode="contain" />
           </Pressable>
 
           <Pressable
             onPress={() => setOpenPanel(openPanel === "room" ? null : "room")}
             style={{
-              width: 40, height: 40,
+              width: screenWidth * 0.11, height: screenWidth * 0.11,
               backgroundColor: openPanel === "room" ? "rgba(0,0,0,0.5)" : "rgba(0,0,0,0.25)",
-              borderRadius: 8, justifyContent: "center", alignItems: "center", marginLeft: 3,
+              borderRadius: 8, justifyContent: "center", alignItems: "center", marginLeft: screenWidth * 0.008,
             }}
           >
-            <Image source={require('@/assets/images/icons/paint_icon.png')} style={{ width: 40, height: 40 }} resizeMode="contain" />
+            <Image source={require('@/assets/images/icons/paint_icon.png')} style={{ width: screenWidth * 0.11, height: screenWidth * 0.11 }} resizeMode="contain" />
           </Pressable>
         </View>
 

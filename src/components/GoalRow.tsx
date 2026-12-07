@@ -25,7 +25,7 @@ export default function GoalRow({ label, done, onPress, themeColors }: { label: 
         </View>
       ) : (
         <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: "white", borderRadius: 10, paddingVertical: 6, paddingHorizontal: 14 }}>
-          <Text style={{ color: "#2C2C2C", fontFamily: "Ithaca", fontSize: 24, marginRight: 6 }}>+100</Text>
+          <Text style={{ color: "#2C2C2C", fontFamily: "Ithaca", fontSize: 24, marginRight: 6 }}>+20</Text>
           <Image source={require('@/assets/images/icons/coin.png')} style={{ width: 24, height: 24 }} />
         </View>
       )}

@@ -1,13 +1,5 @@
 
-make the coins go 99,999... to not break the layout
+DONE BASICALLY
 
-
-then
-fix any formatting
--work on health decay/happiness decay
--pet death, itll die and say respawn idk
--real step counting?
--real streak counting?
--animations? lol
--sound effects? music?
--pet the cat and it will have hearts or change image, and purr 
+audio doesnt work for expo go build D:
+JUST FIGURE OUT HOW TO MAKE IT A WEBSITE LOLlololol

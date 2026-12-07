@@ -52,10 +52,10 @@ export default function StepsScreen() {
   }
   //add steps and check if you reached the goal
   function addSteps() {
-    const newSteps = steps + 5000;
+    const newSteps = steps + 500;
     goalReached(newSteps, stepGoal, steps, stepGoal);
     setSteps(newSteps);
-    setStepBank(prevBank => prevBank + 5000);
+    setStepBank(prevBank => prevBank + 500);
   }
 
   function resetSteps() {
@@ -90,7 +90,7 @@ export default function StepsScreen() {
     updateStreak(streakCount + 1);
   }
   function increaseGoal() {
-    setStepGoal(Math.min(stepGoal + 500, 30000));
+    setStepGoal(Math.min(stepGoal + 500, 50000));
   }
   function decreaseGoal() {
     setStepGoal(Math.max(stepGoal - 500, 500));
@@ -101,19 +101,19 @@ export default function StepsScreen() {
   function drinkWater() {
     if (hasDrankWater == false) {
       setHasDrankWater(true);
-      addCoins(100);
+      addCoins(20);
     }
   }
   function exercise() {
     if (hasExercised == false) {
       setHasExercised(true);
-      addCoins(100);
+      addCoins(20);
     }
   }
   function sleep() {
     if (hasSleptHours == false) {
       setHasSleptHours(true);
-      addCoins(100);
+      addCoins(20);
     }
   }
 
@@ -156,9 +156,10 @@ export default function StepsScreen() {
         </Text>
 
         <Pressable onPress={collectCoins} style={{ backgroundColor: themeColors.primary, borderRadius: 12, padding: 20, alignItems: "center", marginBottom: 20 }}>
+
           <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: "white", borderRadius: 10, paddingVertical: 8, paddingHorizontal: 16, marginBottom: 12 }}>
-            <Image source={require('@/assets/images/icons/coin.png')} style={{ width: 28, height: 28, marginRight: 8 }} />
-            <Text style={{ color: "#2C2C2C", fontFamily: "Ithaca", fontSize: 30 }}>{stepBank / 10}</Text>
+             <Text style={{ color: "#2C2C2C", fontFamily: "Ithaca", fontSize: 30 }}>{stepBank / 10}</Text>
+            <Image source={require('@/assets/images/icons/coin.png')} style={{ width: 28, height: 28, marginRight: 8, marginLeft:2 }} />
           </View>
 
           <View style={{ backgroundColor: "white", borderRadius: 10, paddingVertical: 8, paddingHorizontal: 20 }}>
